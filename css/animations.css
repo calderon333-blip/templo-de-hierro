@@ -1,0 +1,105 @@
+/**
+ * @file animations.css
+ * @description Transiciones de interfaz, keyframes y animaciones del Templo de Hierro.
+ */
+
+/* ── KEYFRAMES ── */
+
+/* Pulsación para el punto del día actual en el sidebar */
+@keyframes pulse-dot {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(245, 158, 11, 0);
+    }
+}
+
+/* Entrada de pestañas con deslizamiento hacia arriba */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Caída y rotación del confeti de victoria */
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* Rotación suave del icono de peligro */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Entrada suave de modales */
+@keyframes modalScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* ── ANIMACIONES APLICADAS ── */
+
+.tab-content.active {
+    animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-overlay.open .modal {
+    animation: modalScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.confetti-piece {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    animation: confetti-fall 3.2s ease-in forwards;
+    z-index: 999;
+    pointer-events: none;
+}
+
+/* Efectos de transición globales */
+.nav-btn, .btn-primary, .btn-secondary, .btn-ghost, .input-field, .check-item, .task-item, .calendar-cell, .option-btn {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Spinner de Carga Inicial */
+.auth-loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.auth-loading-spinner i {
+    font-size: 24px;
+    color: var(--red);
+}
+

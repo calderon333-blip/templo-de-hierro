@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEMPLO DE HIERRO v2</title>
+    
+    <!-- Fuentes externas e Iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Configuración PWA y Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0e0e12">
+
+    <!-- Hojas de Estilo Modularizadas -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/modules.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<!-- Pantalla de Bloqueo / Autenticación Obligatoria -->
+<div id="auth-overlay" class="modal-overlay">
+    <div class="modal">
+        <!-- Pantalla de Carga Inicial (Skeleton Loader) -->
+        <div id="auth-loading" class="auth-loading-spinner">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>Conectando con el Templo...</span>
+        </div>
+
+        <div class="modal-icon" style="display: none;"><i class="fa-solid fa-lock"></i></div>
+        <h2>TEMPLO DE HIERRO</h2>
+        <div class="modal-sub">Identidad Inquebrantable</div>
+        
+        <form id="auth-form" class="space-y-sm" onsubmit="event.preventDefault();" style="display: none;">
+            <div class="modal-section">
+                <div class="modal-section-title" id="auth-title">Iniciar Sesión</div>
+                <div class="space-y-sm">
+                    <div class="input-row">
+                        <input type="email" id="auth-email" class="input-field" placeholder="Correo electrónico" required autocomplete="email">
+                    </div>
+                    <div class="input-row">
+                        <input type="password" id="auth-password" class="input-field" placeholder="Contraseña" required autocomplete="current-password">
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" id="auth-submit-btn" class="btn-primary">INICIAR SESIÓN</button>
+            
+            <div style="text-align: center; margin-top: 16px;">
+                <button type="button" id="auth-toggle-btn" class="btn-ghost" style="border: none; background: none; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">
+                    ¿No tienes cuenta? Regístrate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside>
+        <div class="logo-row">
+            <div class="logo-icon">⚡</div>
+            <div>
+                <div class="logo-text">TEMPLO DE HIERRO</div>
+                <div class="logo-sub">IDENTIDAD INQUEBRANTABLE</div>
+            </div>
+        </div>
+
+        <!-- Stat chips -->
+        <div class="stat-chips">
+            <div class="stat-chip">
+                <div class="val" id="sb-dias">0</div>
+                <div class="lbl">Días invicto</div>
+            </div>
+            <div class="stat-chip">
+                <div class="val" id="sb-racha">0</div>
+                <div class="lbl">Racha máx.</div>
+            </div>
+            <div class="stat-chip">
+                <div class="val" id="sb-inco">0</div>
+                <div class="lbl">Dolor superado</div>
+            </div>
+            <div class="stat-chip">
+                <div class="val" id="sb-xp">0</div>
+                <div class="lbl">XP total</div>
+            </div>
+        </div>
+
+        <!-- Racha semanal -->
+        <div class="streak-bar">
+            <div class="title">Últimos 14 días</div>
+            <div class="streak-dots" id="streak-dots"></div>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" onclick="switchTab('dashboard')" id="btn-dashboard">
+                <i class="fa-solid fa-chart-line"></i> Tablero
+            </button>
+            <button class="nav-btn" onclick="switchTab('dificultad')" id="btn-dificultad">
+                <i class="fa-solid fa-brain"></i> Tareas difíciles
+                <span class="nav-badge" id="badge-tareas">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('callo')" id="btn-callo">
+                <i class="fa-solid fa-hand-fist"></i> Callo mental
+                <span class="nav-badge" id="badge-inco">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('rebanio')" id="btn-rebanio">
+                <i class="fa-solid fa-users-slash"></i> Ruido del rebaño
+                <span class="nav-badge" id="badge-criticas">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('rutinas')" id="btn-rutinas">
+                <i class="fa-solid fa-sun"></i> Rutinas del día
+                <span class="nav-badge" id="badge-rutinas">0</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('stats')" id="btn-stats">
+                <i class="fa-solid fa-trophy"></i> Progreso real
+            </button>
+            <button class="nav-btn" onclick="switchTab('forja')" id="btn-forja">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Forja de Identidad
+            </button>
+        </nav>
+
+        <button class="crisis-btn" onclick="abrirCrisis()">
+            🚨 IMPULSO / RECAÍDA — DETENER
+        </button>
+
+        <!-- Sincronización y Sesión -->
+        <div class="sync-row">
+            <div class="sync-status">
+                <span class="sync-dot local"></span>
+                <span class="sync-text">Modo Local</span>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()" title="Cerrar Sesión">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+
+        <!-- ── TAB: DASHBOARD ── -->
+        <div class="tab-content active" id="tab-dashboard">
+            <div class="page-header">
+                <h2>TABLERO DE CONTROL</h2>
+                <p>Tu estado hoy — cada número es real o no existe</p>
+            </div>
+
+            <!-- Rango + XP -->
+            <div class="rango-card" style="margin-bottom:16px">
+                <div class="card-title">Tu identidad actual</div>
+                <div class="rango-name" id="rango-nombre">REBAÑO DE LOCOS</div>
+                <div class="xp-bar-wrap">
+                    <div class="xp-bar" id="xp-bar" style="width:0%"></div>
+                </div>
+                <div class="xp-label">
+                    <span id="xp-actual">0</span> XP — siguiente rango: <span id="xp-siguiente">10</span> XP
+                </div>
+            </div>
+
+            <!-- Métricas top -->
+            <div class="grid-3" style="margin-bottom:16px">
+                <div class="big-metric">
+                    <div class="num red" id="m-dias">0</div>
+                    <div class="unit">Días limpio</div>
+                    <div class="sub">Racha actual</div>
+                </div>
+                <div class="big-metric">
+                    <div class="num green" id="m-inco">0</div>
+                    <div class="unit">Dolor voluntario</div>
+                    <div class="sub">Total acumulado</div>
+                </div>
+                <div class="big-metric">
+                    <div class="num" id="m-tareas">0</div>
+                    <div class="unit">Tareas forzadas</div>
+                    <div class="sub">Total completadas</div>
+                </div>
+            </div>
+
+            <!-- Semana -->
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title">Esta semana</div>
+                <div class="weekly-grid" id="weekly-grid"></div>
+            </div>
+
+            <!-- Blindaje dopaminérgico -->
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title"><i class="fa-solid fa-shield-virus"></i> Blindaje Dopaminérgico de Hoy</div>
+                <div class="space-y-sm" id="habitos-dashboard-container">
+                    <!-- Dinámico -->
+                </div>
+                <div class="xp-bar-wrap" style="margin-top:12px">
+                    <div class="xp-bar" id="checks-bar" style="width:0%"></div>
+                </div>
+                <div class="xp-label" style="margin-top:4px"><span id="checks-count">0</span>/<span id="checks-total">0</span> hábitos diarios completados</div>
+            </div>
+
+            <!-- Advertencia apalancamiento -->
+            <div class="warning-strip" style="margin-bottom:16px">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>Si recaes ahora, el contador se resetea. <strong style="color:var(--text)">Estás tirando a la basura todo el tiempo que llevas sufriendo</strong> para construirte. El rebaño recae. Tú no eres el rebaño.</p>
+            </div>
+
+            <!-- Cierre de día -->
+            <div id="contenedor-cierre"></div>
+        </div>
+
+        <!-- ── TAB: TAREAS DIFÍCILES ── -->
+        <div class="tab-content" id="tab-dificultad">
+            <div class="page-header">
+                <h2>TAREA MÁS DIFÍCIL PRIMERO</h2>
+                <p>Lo que más pereza te da, va primero. Sin negociar.</p>
+            </div>
+
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title">Añadir tarea crítica</div>
+
+                <div class="diff-selector">
+                    <span style="font-size:10px;color:var(--text-muted);line-height:1;margin-right:4px;align-self:center">Dificultad:</span>
+                    <button class="diff-btn" onclick="selDiff(1)" id="diff-1">⚡ NORMAL</button>
+                    <button class="diff-btn" onclick="selDiff(2)" id="diff-2">🔥 DIFÍCIL</button>
+                    <button class="diff-btn" onclick="selDiff(3)" id="diff-3">💀 EXTREMO</button>
+                </div>
+
+                <div class="input-row">
+                    <input class="input-field" id="input-tarea" placeholder="Escribe la tarea que más te cuesta hoy..." onkeydown="if(event.key==='Enter')addTarea()">
+                    <button class="btn-secondary" onclick="addTarea()">FORZAR</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Cola de ataque</div>
+                <div id="lista-tareas" class="space-y-sm">
+                    <div class="empty-state">No hay tareas. Añade la primera batalla.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TAB: CALLO MENTAL ── -->
+        <div class="tab-content" id="tab-callo">
+            <div class="page-header">
+                <h2>CALLO MENTAL</h2>
+                <p>La mente se forja en incomodidad voluntaria. Graba cada capa de acero.</p>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0">
+                <div class="card">
+                    <div class="card-title">Registrar incomodidad superada</div>
+
+                    <div style="margin-bottom:10px">
+                        <label style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Acción ejecutada</label>
+                        <select class="input-field" id="inc-accion" style="width:100%;margin-bottom:8px">
+                            <option value="Ducha de agua helada al límite">🧊 Ducha helada al límite</option>
+                            <option value="Vencer el mono de la adicción a solas">⚔️ Vencer el mono a solas</option>
+                            <option value="Levantarse temprano en frío sin titubear">🌅 Levantarse temprano sin titubear</option>
+                            <option value="Entrenamiento físico extremo al fallo">💪 Entrenamiento al fallo muscular</option>
+                            <option value="Meditación o control mental en plena angustia">🧠 Control mental en plena angustia</option>
+                            <option value="Acción social difícil (rechazo, confrontación)">🗣️ Acción social difícil</option>
+                            <option value="Trabajo profundo en plena distracción">📚 Trabajo profundo sin distracciones</option>
+                        </select>
+
+                        <label style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Si supero esto, voy a ser...</label>
+                        <select class="input-field" id="inc-reflexion" style="width:100%;margin-bottom:10px">
+                            <option value="Una persona con control absoluto sobre mis impulsos.">Control absoluto sobre mis impulsos</option>
+                            <option value="Un hombre inquebrantable que no negocia con su mente débil.">Inquebrantable. No negocio con mi mente débil.</option>
+                            <option value="Alguien extraordinario que vive cómodo en la rareza.">Extraordinario. Cómodo en la rareza.</option>
+                            <option value="Alguien en quien confiar cuando todo va mal.">En quien confiar cuando todo va mal.</option>
+                        </select>
+
+                        <label style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px">Nota opcional</label>
+                        <input class="input-field" id="inc-nota" style="width:100%;margin-bottom:10px" placeholder="¿Qué pasó exactamente?">
+                    </div>
+
+                    <button class="btn-secondary" style="width:100%;padding:12px" onclick="registrarIncomodidad()">
+                        ⚔️ FORJAR CAPA DE ACERO (+5 XP)
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Batallas de agonía ganadas</div>
+                    <div id="historial-inco" style="max-height:380px;overflow-y:auto" class="space-y-sm">
+                        <div class="empty-state">Aún no has registrado sufrimiento voluntario.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── TAB: REBAÑO ── -->
+        <div class="tab-content" id="tab-rebanio">
+            <div class="page-header">
+                <h2>RUIDO DEL REBAÑO</h2>
+                <p>Lo que intenta frenarte, va al olvido táctico. Sin energía malgastada.</p>
+            </div>
+
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title">Archivar frase limitante</div>
+                <div style="margin-bottom:8px">
+                    <select class="input-field" id="input-critica" style="width:100%;margin-bottom:8px">
+                        <option value="Tampoco hace falta que seas tan radical, relájate.">"Tampoco hace falta que seas tan radical, relájate."</option>
+                        <option value="Es imposible dejar ese vicio de golpe, vas a caer.">"Es imposible dejar ese vicio de golpe, vas a caer."</option>
+                        <option value="¿Para qué te esfuerzas tanto si la vida es para disfrutarla?">"¿Para qué te esfuerzas tanto si la vida es para disfrutarla?"</option>
+                        <option value="No eres tan especial para cambiar.">"No eres tan especial para cambiar."</option>
+                        <option value="Todo el mundo recae, es normal.">"Todo el mundo recae, es normal."</option>
+                    </select>
+                    <input class="input-field" id="input-critica-custom" style="width:100%" placeholder="O escribe una frase personalizada...">
+                </div>
+                <button class="btn-ghost" style="width:100%" onclick="archivarCritica()">→ MANDAR AL OLVIDO TÁCTICO (+2 XP)</button>
+            </div>
+
+            <div id="contenedor-criticas" class="space-y-sm">
+                <div class="empty-state">El archivo de ruido destruido está vacío.</div>
+            </div>
+        </div>
+
+        <!-- ── TAB: RUTINAS ── -->
+        <div class="tab-content" id="tab-rutinas">
+            <div class="page-header">
+                <h2>RUTINAS DEL DÍA</h2>
+                <p>Sin estructura no hay identidad. Diseña tu día antes de que el día te diseñe a ti.</p>
+            </div>
+
+            <!-- Bloques del día: Mañana / Tarde / Noche -->
+            <div class="grid-3" style="margin-bottom:16px;align-items:start">
+
+                <!-- MAÑANA -->
+                <div class="card">
+                    <div class="card-title" style="color:#f4a261"><i class="fa-solid fa-sun"></i> Bloque mañana</div>
+                    <div id="rutinas-manana" class="space-y-sm" style="margin-bottom:10px"></div>
+                    <div class="input-row" style="margin-top:8px">
+                        <input class="input-field" id="inp-manana" placeholder="Añadir acción..." onkeydown="if(event.key==='Enter')addRutina('manana')">
+                        <button class="btn-ghost" onclick="addRutina('manana')" style="padding:8px 12px;font-size:11px">+</button>
+                    </div>
+                </div>
+
+                <!-- TARDE -->
+                <div class="card">
+                    <div class="card-title" style="color:var(--red)"><i class="fa-solid fa-fire"></i> Bloque tarde</div>
+                    <div id="rutinas-tarde" class="space-y-sm" style="margin-bottom:10px"></div>
+                    <div class="input-row" style="margin-top:8px">
+                        <input class="input-field" id="inp-tarde" placeholder="Añadir acción..." onkeydown="if(event.key==='Enter')addRutina('tarde')">
+                        <button class="btn-ghost" onclick="addRutina('tarde')" style="padding:8px 12px;font-size:11px">+</button>
+                    </div>
+                </div>
+
+                <!-- NOCHE -->
+                <div class="card">
+                    <div class="card-title" style="color:#7b8cde"><i class="fa-solid fa-moon"></i> Bloque noche</div>
+                    <div id="rutinas-noche" class="space-y-sm" style="margin-bottom:10px"></div>
+                    <div class="input-row" style="margin-top:8px">
+                        <input class="input-field" id="inp-noche" placeholder="Añadir acción..." onkeydown="if(event.key==='Enter')addRutina('noche')">
+                        <button class="btn-ghost" onclick="addRutina('noche')" style="padding:8px 12px;font-size:11px">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progreso del día -->
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title">Ejecución de hoy</div>
+                <div style="display:flex;align-items:center;gap:16px">
+                    <div style="flex:1">
+                        <div class="xp-bar-wrap" style="margin-bottom:6px">
+                            <div class="xp-bar" id="rutinas-bar" style="width:0%"></div>
+                        </div>
+                        <div class="xp-label"><span id="rutinas-count">0</span> de <span id="rutinas-total">0</span> acciones ejecutadas hoy</div>
+                    </div>
+                    <div style="text-align:center;min-width:60px">
+                        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;line-height:1;color:var(--red)" id="rutinas-pct">0%</div>
+                        <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px">completado</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plantillas rápidas -->
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title">Plantillas de ataque rápido</div>
+                <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Carga una plantilla y personalízala. No empieces de cero cada día.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn-ghost" onclick="cargarPlantilla('minima')" style="font-size:11px">⚡ Rutina mínima invicta</button>
+                    <button class="btn-ghost" onclick="cargarPlantilla('guerrero')" style="font-size:11px">🔥 Modo guerrero</button>
+                    <button class="btn-ghost" onclick="cargarPlantilla('recuperacion')" style="font-size:11px">🧊 Día de recuperación</button>
+                </div>
+            </div>
+
+            <!-- Revisión nocturna -->
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-pen-to-square"></i> Revisión nocturna (cierre mental)</div>
+                <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Responde estas 3 preguntas antes de dormir. Sin esto, el día no cierra.</p>
+
+                <!-- Formulario: visible solo si el día no está cerrado -->
+                <div id="rev-form">
+                    <div class="space-y-sm">
+                        <div>
+                            <label style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px">¿Qué hice hoy que me acerca a quien quiero ser?</label>
+                            <textarea class="input-field" id="rev-1" rows="2" style="width:100%;resize:none" placeholder="Escribe mínimo una cosa concreta..."></textarea>
+                        </div>
+                        <div>
+                            <label style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px">¿En qué fallé hoy y qué haré diferente mañana?</label>
+                            <textarea class="input-field" id="rev-2" rows="2" style="width:100%;resize:none" placeholder="Sin excusas. Solo hechos y corrección."></textarea>
+                        </div>
+                        <div>
+                            <label style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px">La intención de mañana (una frase, una dirección)</label>
+                            <textarea class="input-field" id="rev-3" rows="2" style="width:100%;resize:none" placeholder="Mañana voy a..."></textarea>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" style="width:100%;margin-top:12px;padding:12px" onclick="guardarRevision()">
+                        CERRAR EL DÍA MENTALMENTE (+3 XP)
+                    </button>
+                </div>
+
+                <!-- Resumen: visible cuando el día ya está cerrado -->
+                <div id="revision-guardada" style="display:none;margin-top:4px;padding:14px;background:var(--green-dim);border:1px solid rgba(45,198,83,0.3);border-radius:10px"></div>
+            </div>
+
+            <!-- Historial de cierres anteriores -->
+            <div class="card" style="margin-top:16px">
+                <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Cierres mentales anteriores</div>
+                <div id="historial-revisiones"><div class="empty-state">Cierra tu primer día para ver el historial aquí.</div></div>
+            </div>
+        </div>
+
+        <!-- ── TAB: PROGRESO ── -->
+        <div class="tab-content" id="tab-stats">
+            <div class="page-header">
+                <h2>PROGRESO REAL</h2>
+                <p>Los números no mienten. Tu historia en datos.</p>
+            </div>
+
+            <!-- Gráfica últimas 4 semanas -->
+            <div class="card" style="margin-bottom:16px">
+                <div class="card-title">Actividad — últimas 4 semanas (días ganados)</div>
+                <div class="chart-wrap" id="chart-semanal"></div>
+                <div style="display:flex;gap:8px;margin-top:8px;justify-content:space-around" id="chart-labels"></div>
+            </div>
+
+            <!-- Breakdown XP -->
+            <div class="grid-2" style="margin-bottom:16px">
+                <div class="card">
+                    <div class="card-title">Fuentes de XP</div>
+                    <div id="xp-breakdown"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Récords personales</div>
+                    <div id="records"></div>
+                </div>
+            </div>
+
+            <!-- Reset -->
+            <div class="card">
+                <div class="card-title" style="color:var(--text-muted)">Zona de peligro</div>
+                <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Resetear el contador de días no borra el historial ni el XP acumulado. Solo la racha actual.</p>
+                <button class="btn-ghost" onclick="resetearDias()" style="color:var(--red);border-color:rgba(230,57,70,0.3)">Resetear contador de días (recaída)</button>
+            </div>
+        </div>
+
+        <!-- ── TAB: FORJA (CONFIG, CALENDARIO, HÁBITOS, REFLEXIONES, BACKUP) ── -->
+        <div class="tab-content" id="tab-forja">
+            <div class="page-header">
+                <h2>FORJA DE IDENTIDAD</h2>
+                <p>Configura tu entrenamiento, edita hábitos, consulta el historial y asegura tus datos.</p>
+            </div>
+            
+            <div class="config-grid">
+                <!-- Columna Izquierda: Calendario e Import/Export -->
+                <div class="space-y">
+                    <!-- Calendario -->
+                    <div class="card">
+                        <div class="card-title"><i class="fa-solid fa-calendar-days"></i> Calendario de Registro Histórico</div>
+                        <div class="calendar-header">
+                            <button class="btn-ghost" onclick="prevMonth()" style="padding: 4px 10px;"><i class="fa-solid fa-chevron-left"></i></button>
+                            <h3 id="calendar-month-year" style="font-family:'Bebas Neue', sans-serif; letter-spacing: 1px; font-size: 18px;">Junio 2026</h3>
+                            <button class="btn-ghost" onclick="nextMonth()" style="padding: 4px 10px;"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        <div class="calendar-grid" id="calendar-grid">
+                            <!-- JS se encarga de renderizar -->
+                        </div>
+                        <p style="font-size: 10px; color: var(--text-muted); margin-top: 10px; line-height: 1.4;">
+                            <i class="fa-solid fa-info-circle"></i> Haz clic en cualquier día para registrarlo o desmarcarlo. El sistema recalculará tus rachas y XP automáticamente.
+                        </p>
+                    </div>
+
+                    <!-- Datos y Audio -->
+                    <div class="card">
+                        <div class="card-title"><i class="fa-solid fa-sliders"></i> Preferencias y Respaldo</div>
+                        
+                        <!-- Toggle de Sonido -->
+                        <div class="sound-toggle-wrap" style="margin-bottom: 16px;">
+                            <i class="fa-solid fa-volume-high" id="sound-icon" style="color: var(--red); font-size: 18px;"></i>
+                            <div style="flex: 1;">
+                                <div class="label" style="font-size: 12px; font-weight: 600;">Efectos de Sonido Retro</div>
+                                <div class="sublabel" style="font-size: 10px; color: var(--text-muted);">Sonidos sintéticos de 8 bits al completar batallas</div>
+                            </div>
+                            <input type="checkbox" id="check-sound" checked onchange="toggleSound()" style="width: 18px; height: 18px; accent-color: var(--red); cursor: pointer;">
+                        </div>
+
+                        <!-- Import/Export -->
+                        <div class="space-y-sm">
+                            <button class="btn-primary" onclick="exportarDatos()" style="background: linear-gradient(135deg, #1e2a38, var(--border2)); border: 1px solid var(--border); width: 100%; display: block;"><i class="fa-solid fa-download"></i> EXPORTAR COPIA DE SEGURIDAD</button>
+                            
+                            <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px;">
+                                <input type="file" id="import-file" style="display: none;" onchange="importarDatos(event)">
+                                <button class="btn-ghost" onclick="document.getElementById('import-file').click()" style="width: 100%; padding: 12px;"><i class="fa-solid fa-upload"></i> IMPORTAR RESPALDO</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notificaciones -->
+                    <div class="card">
+                        <div class="card-title"><i class="fa-solid fa-bell"></i> Recordatorios Diarios</div>
+                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Programa alertas en momentos clave para mantener la disciplina.</p>
+                        
+                        <div class="space-y-sm">
+                            <!-- Toggle Permiso -->
+                            <div class="habit-config-item" style="margin-bottom: 12px; border-radius: 8px; padding: 10px 14px;">
+                                <div style="flex: 1;">
+                                    <div class="label" style="font-size: 12px; font-weight: 600;">Estado de Permiso</div>
+                                    <div class="sublabel" id="notif-permission-lbl" style="font-size: 10px; color: var(--text-muted);">Cargando...</div>
+                                </div>
+                                <button type="button" class="btn-ghost" id="btn-request-notif" onclick="solicitarPermisoNotif()" style="padding: 6px 12px; font-size: 9px; font-weight: 700; text-transform: uppercase;">Solicitar</button>
+                            </div>
+
+                            <!-- Alerta Amanecer -->
+                            <div class="sound-toggle-wrap" style="padding: 10px; margin-bottom: 8px; border-radius: 8px;">
+                                <div style="flex: 1;">
+                                    <div class="label" style="font-size: 11.5px; font-weight: 600;">Amanecer (Mañana)</div>
+                                    <div class="sublabel" style="font-size: 9.5px; color: var(--text-muted);">Enfoque y plan (Formato 24h)</div>
+                                </div>
+                                <input type="time" id="notif-time-morning" class="input-field" style="max-width: 85px; padding: 4px 8px; font-family:'Space Mono', monospace; font-size: 11px;" onchange="saveNotifSettings()">
+                                <input type="checkbox" id="notif-enabled-morning" onchange="saveNotifSettings()" style="width: 16px; height: 16px; margin-left: 8px;">
+                            </div>
+
+                            <!-- Alerta Racha -->
+                            <div class="sound-toggle-wrap" style="padding: 10px; margin-bottom: 8px; border-radius: 8px;">
+                                <div style="flex: 1;">
+                                    <div class="label" style="font-size: 11.5px; font-weight: 600;">Ataque (Tarde)</div>
+                                    <div class="sublabel" style="font-size: 9.5px; color: var(--text-muted);">Revisión de tareas (Formato 24h)</div>
+                                </div>
+                                <input type="time" id="notif-time-afternoon" class="input-field" style="max-width: 85px; padding: 4px 8px; font-family:'Space Mono', monospace; font-size: 11px;" onchange="saveNotifSettings()">
+                                <input type="checkbox" id="notif-enabled-afternoon" onchange="saveNotifSettings()" style="width: 16px; height: 16px; margin-left: 8px;">
+                            </div>
+
+                            <!-- Alerta Cierre -->
+                            <div class="sound-toggle-wrap" style="padding: 10px; border-radius: 8px;">
+                                <div style="flex: 1;">
+                                    <div class="label" style="font-size: 11.5px; font-weight: 600;">Cierre (Noche)</div>
+                                    <div class="sublabel" style="font-size: 9.5px; color: var(--text-muted);">Cierre y racha (Formato 24h)</div>
+                                </div>
+                                <input type="time" id="notif-time-evening" class="input-field" style="max-width: 85px; padding: 4px 8px; font-family:'Space Mono', monospace; font-size: 11px;" onchange="saveNotifSettings()">
+                                <input type="checkbox" id="notif-enabled-evening" onchange="saveNotifSettings()" style="width: 16px; height: 16px; margin-left: 8px;">
+                            </div>
+                            
+                            <button type="button" class="btn-ghost" onclick="probarNotificacion()" style="width: 100%; margin-top: 8px; padding: 10px;"><i class="fa-solid fa-paper-plane"></i> Enviar Notificación de Prueba</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Hábitos Personalizados e Historial de Reflexiones -->
+                <div class="space-y">
+                    <!-- Hábitos -->
+                    <div class="card">
+                        <div class="card-title"><i class="fa-solid fa-shield-virus"></i> Personalizar Dopamine Shield</div>
+                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Agrega o elimina los hábitos diarios obligatorios del Tablero.</p>
+                        
+                        <div id="lista-habitos-config" style="margin-bottom: 12px;">
+                            <!-- JS renderiza -->
+                        </div>
+
+                        <div class="input-row">
+                            <input class="input-field" id="new-habit-name" placeholder="Ej. Meditación 15 min..." style="flex: 1;">
+                            <input class="input-field" id="new-habit-desc" placeholder="Breve descripción..." style="flex: 1.2;">
+                            <button class="btn-secondary" onclick="addCustomHabit()">AÑADIR</button>
+                        </div>
+                    </div>
+
+                    <!-- Reflexiones -->
+                    <div class="card">
+                        <div class="card-title"><i class="fa-solid fa-book-open"></i> Bitácora de Reflexiones Nocturnas</div>
+                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Tus aprendizajes y cierres de días pasados.</p>
+                        
+                        <div id="historial-reflexiones-container" style="max-height: 350px; overflow-y: auto;" class="space-y-sm">
+                            <!-- JS renderiza -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- MODAL CRISIS -->
+<div class="modal-overlay" id="modal-crisis">
+    <div class="modal">
+        <div class="modal-icon">
+            <i class="fa-solid fa-radiation" style="animation:spin 3s linear infinite"></i>
+        </div>
+        <h2>EFECTO TÚNEL: CRISIS</h2>
+        <div class="modal-sub">Tu mente débil está activada. Bloqueo total en curso.</div>
+
+        <!-- Paso 1: Disección -->
+        <div class="modal-step active" id="step-1">
+            <div class="modal-section">
+                <div class="modal-section-title"><i class="fa-solid fa-magnifying-glass"></i> ¿De dónde viene esta ansiedad?</div>
+                <div class="option-grid">
+                    <button class="option-btn" onclick="selectOrigen('ESTRÉS')" id="ob-estres">ESTRÉS</button>
+                    <button class="option-btn" onclick="selectOrigen('FRUSTRACIÓN')" id="ob-frust">FRUSTRACIÓN</button>
+                    <button class="option-btn" onclick="selectOrigen('ABURRIMIENTO')" id="ob-aburr">ABURRIMIENTO</button>
+                    <button class="option-btn" onclick="selectOrigen('SOLEDAD')" id="ob-solo">SOLEDAD</button>
+                    <button class="option-btn" onclick="selectOrigen('DOLOR FÍSICO')" id="ob-dolor">DOLOR</button>
+                    <button class="option-btn" onclick="selectOrigen('OTRO')" id="ob-otro">OTRO</button>
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title">¿Puedes resolver el problema raíz ahora mismo?</div>
+                <div class="option-grid-2">
+                    <button class="option-btn" onclick="selectSolucion('no')" id="ob-no">NO PUEDO</button>
+                    <button class="option-btn" onclick="selectSolucion('si')" id="ob-si">SÍ, ACTÚO YA</button>
+                </div>
+            </div>
+            <button class="btn-secondary" style="width:100%;padding:12px;font-size:12px" onclick="irPaso2()">SIGUIENTE FASE →</button>
+        </div>
+
+        <!-- Paso 2: Orden física + temporizador -->
+        <div class="modal-step" id="step-2">
+            <div class="crisis-order">
+                MÉTETE BAJO UNA DUCHA HELADA 3 MINUTOS<br>
+                — O —<br>
+                HAZ FLEXIONES HASTA EL FALLO MUSCULAR
+            </div>
+
+            <div class="timer-display" id="timer-display">03:00</div>
+            <div class="timer-bar-wrap">
+                <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:14px">
+                <button class="btn-ghost" style="flex:1" onclick="toggleTimer()" id="btn-timer">▶ INICIAR TEMPORIZADOR</button>
+                <button class="btn-ghost" onclick="resetTimer()">↺</button>
+            </div>
+
+            <div class="modal-section" style="font-size:11px;color:var(--text-muted);line-height:1.6;margin-bottom:14px">
+                "Si supero esto ahora, luego voy a ser más fuerte. Prefiero acabar con la conciencia tranquila y una confianza plena."
+            </div>
+
+            <button class="btn-primary" onclick="completarCrisis()">
+                ✔ HE EJECUTADO LA ORDEN — SIGO INVICTO
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+    <i class="fa-solid fa-check-circle" style="color:var(--green)"></i>
+    <span id="toast-msg"></span>
+</div>
+
+<!-- CDN de Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Scripts de conexión y sincronización -->
+<script src="supabase/client.js"></script>
+<script src="supabase/sync.js"></script>
+
+<!-- Lógica modularizada de Javascript -->
+<script src="js/db.js"></script>
+<script src="js/xp.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/daily-reset.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/tareas.js"></script>
+<script src="js/callo.js"></script>
+<script src="js/rebanio.js"></script>
+<script src="js/rutinas.js"></script>
+<script src="js/forja.js"></script>
+<script src="js/crisis.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/notificaciones.js"></script>
+<script src="js/init.js"></script>
+</body>
+</html>

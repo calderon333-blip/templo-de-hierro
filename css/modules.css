@@ -1,0 +1,835 @@
+/**
+ * @file modules.css
+ * @description Estilos específicos para cada módulo de la aplicación (Tablero, Tareas, Callo, Rutinas, Forja).
+ */
+
+/* ── GLOBALES DE PÁGINAS ── */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* ── SIDEBAR STATS (CHIPS DE ESTADÍSTICAS) ── */
+.stat-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.stat-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.stat-chip:hover {
+    border-color: var(--border2);
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.stat-chip .val {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--red);
+    letter-spacing: -0.5px;
+}
+
+.stat-chip .lbl {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 5px;
+}
+
+.streak-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.streak-bar .title {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.streak-dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Puntitos estilo GitHub Activity */
+.dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    background: var(--bg);
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.dot.won {
+    background: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 0 6px var(--red-glow);
+}
+
+.dot.today {
+    border-color: var(--amber);
+    background: var(--amber-dim);
+    animation: pulse-dot 2s infinite;
+}
+
+/* Botón de crisis */
+.crisis-btn {
+    margin-top: auto;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--red);
+    border-radius: 8px;
+    color: var(--red);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.crisis-btn:hover {
+    background: var(--red);
+    color: white;
+    box-shadow: 0 4px 16px var(--red-glow);
+}
+
+/* ── TABLERO DE CONTROL (DASHBOARD) ── */
+.rango-card {
+    background: rgba(14, 14, 18, 0.5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.rango-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 120px;
+    height: 120px;
+    background: var(--red-glow);
+    border-radius: 50%;
+    filter: blur(45px);
+}
+
+.rango-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+    color: var(--text);
+}
+
+.xp-bar-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    margin: 12px 0 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.01);
+}
+
+.xp-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), #ff7384);
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.xp-label {
+    font-size: 9.5px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.5px;
+}
+
+/* Grandes métricas */
+.big-metric {
+    background: rgba(14, 14, 18, 0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.big-metric:hover {
+    border-color: var(--border2);
+}
+
+.big-metric .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+.big-metric .num.red {
+    color: var(--red);
+}
+
+.big-metric .num.green {
+    color: var(--green);
+}
+
+.big-metric .unit {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 6px;
+}
+
+.big-metric .sub {
+    font-size: 9px;
+    color: var(--text-dim);
+    margin-top: 2px;
+}
+
+/* Cuadrícula semanal */
+.weekly-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.day-cell {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--text-muted);
+    gap: 4px;
+    cursor: default;
+    transition: all 0.2s ease;
+}
+
+.day-cell.won {
+    background: rgba(255, 51, 75, 0.05);
+    border-color: rgba(255, 51, 75, 0.25);
+    color: var(--red);
+}
+
+.day-cell.today-cell {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(245, 158, 11, 0.02);
+}
+
+.day-cell .day-num {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+/* Blindaje Dopaminérgico checklist */
+.check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.check-item:hover {
+    border-color: var(--border2);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.check-item.done {
+    border-color: rgba(16, 185, 129, 0.15);
+    background: rgba(16, 185, 129, 0.02);
+}
+
+.check-item .label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.check-item .sublabel {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+.check-item input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: 4px;
+}
+
+/* Advertencia apalancamiento */
+.warning-strip {
+    background: rgba(255, 51, 75, 0.03);
+    border: 1px solid rgba(255, 51, 75, 0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.warning-strip i {
+    color: var(--red);
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.warning-strip p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* ── TAREAS DIFÍCILES ── */
+.diff-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.diff-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.diff-btn:hover {
+    border-color: var(--border2);
+    color: var(--text);
+}
+
+.diff-btn.selected-1 {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.diff-btn.selected-2 {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: var(--amber);
+    color: var(--amber);
+}
+
+.diff-btn.selected-3 {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.task-item:hover {
+    border-color: var(--border2);
+}
+
+.task-item.done {
+    opacity: 0.4;
+    background: transparent;
+}
+
+.task-item .task-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    flex: 1;
+    color: var(--text);
+}
+
+.task-item .task-text.done {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-item input[type=checkbox] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--red);
+    cursor: pointer;
+}
+
+.task-difficulty {
+    font-size: 8.5px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-weight: 700;
+}
+
+.task-del {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    font-size: 11px;
+}
+
+.task-del:hover {
+    color: var(--red);
+    background: var(--red-dim);
+}
+
+/* ── CALLO MENTAL ── */
+.inco-item {
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.inco-item:hover {
+    border-color: var(--border2);
+}
+
+.inco-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.inco-fecha {
+    font-size: 8.5px;
+    font-family: 'Space Mono', monospace;
+    color: var(--text-dim);
+}
+
+.inco-accion {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.inco-reflexion {
+    font-size: 11px;
+    color: var(--red);
+    margin-top: 6px;
+    font-style: italic;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.inco-badge {
+    font-size: 8px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--red-dim);
+    color: var(--red);
+    border: 1px solid rgba(255, 51, 75, 0.15);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ── REBAÑO ── */
+.critica-item {
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.critica-item:hover {
+    border-color: var(--border2);
+}
+
+.critica-fecha {
+    font-size: 8.5px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 6px;
+}
+
+.critica-text {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-decoration: line-through;
+    font-family: 'Space Mono', monospace;
+}
+
+/* ── PROGRESO REAL / ESTADÍSTICAS ── */
+.chart-wrap {
+    height: 100px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.bar-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.bar-fill {
+    width: 100%;
+    border-radius: 3px 3px 0 0;
+    background: rgba(255, 51, 75, 0.05);
+    border: 1px solid rgba(255, 51, 75, 0.1);
+    transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 4px;
+}
+
+.bar-fill.won {
+    background: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 0 10px rgba(255, 51, 75, 0.1);
+}
+
+.bar-lbl {
+    font-size: 8.5px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+}
+
+.score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.score-row:last-child {
+    border-bottom: none;
+}
+
+.score-row .score-label {
+    color: var(--text-muted);
+}
+
+.score-row .score-val {
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    color: var(--text);
+}
+
+/* ── RUTINAS ── */
+.rutina-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: all 0.15s ease;
+}
+
+.rutina-item:hover {
+    border-color: var(--border2);
+}
+
+.rutina-item.done {
+    opacity: 0.4;
+    background: transparent;
+}
+
+.rutina-item .rutina-text {
+    font-size: 12px;
+    font-weight: 500;
+    flex: 1;
+    color: var(--text);
+}
+
+.rutina-item .rutina-text.done {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.rutina-item input[type=checkbox] {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.rutina-del {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    font-size: 10px;
+    transition: all 0.15s;
+}
+
+.rutina-del:hover {
+    color: var(--red);
+    background: var(--red-dim);
+}
+
+/* ── CRISIS ── */
+.crisis-order {
+    background: rgba(255, 51, 75, 0.04);
+    border: 1px solid rgba(255, 51, 75, 0.15);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.timer-display {
+    font-family: 'Space Mono', monospace;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--red);
+    text-align: center;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin: 16px 0;
+    text-shadow: 0 0 15px rgba(255, 51, 75, 0.15);
+}
+
+.timer-bar-wrap {
+    background: var(--surface2);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 16px 0;
+    border: 1px solid rgba(255, 255, 255, 0.01);
+}
+
+.timer-bar {
+    height: 100%;
+    background: var(--red);
+    border-radius: 3px;
+    transition: width 1s linear;
+    box-shadow: 0 0 8px rgba(255, 51, 75, 0.3);
+}
+
+/* ── CALENDARIO & CONFIGURACIÓN ── */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.calendar-day-header {
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-dim);
+    padding: 4px 0;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+}
+
+.calendar-cell {
+    aspect-ratio: 1;
+    border-radius: 50%; /* Formato circular minimalista */
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+}
+
+.calendar-cell:hover {
+    border-color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+}
+
+.calendar-cell.won {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+    font-weight: 700;
+}
+
+.calendar-cell.today-cell {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(245, 158, 11, 0.03);
+}
+
+.calendar-cell.empty {
+    background: transparent;
+    border: none;
+    cursor: default;
+    pointer-events: none;
+}
+
+.config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.reflection-card {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s ease;
+}
+
+.reflection-card:hover {
+    border-color: var(--border2);
+}
+
+.reflection-card .date {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.reflection-card .q-item {
+    margin-bottom: 10px;
+}
+
+.reflection-card .q-item:last-child {
+    margin-bottom: 0;
+}
+
+.reflection-card .q {
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--red);
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+}
+
+.reflection-card .a {
+    font-size: 12px;
+    color: var(--text);
+    margin-top: 3px;
+    line-height: 1.5;
+}
+
+.habit-config-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.habit-config-item:hover {
+    border-color: var(--border2);
+}
+
+.sound-toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+@media (max-width: 768px) {
+    .config-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}

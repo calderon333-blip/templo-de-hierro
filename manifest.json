@@ -1,0 +1,22 @@
+{
+  "short_name": "Templo Hierro",
+  "name": "Templo de Hierro — Identidad Inquebrantable",
+  "description": "Orquestador de disciplina, hábitos y control mental",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050508",
+  "theme_color": "#0e0e12",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

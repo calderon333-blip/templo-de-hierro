@@ -1,0 +1,59 @@
+/**
+ * @file base.css
+ * @description Variables de diseño, reinicio de estilos base y fondo general del Templo de Hierro.
+ */
+
+:root {
+    /* Paleta de Colores - Modo Oscuro Absoluto */
+    --bg: #050508;
+    --surface: #0e0e12;
+    --surface2: #141419;
+    
+    /* Bordes translucidos y sutiles */
+    --border: rgba(255, 255, 255, 0.04);
+    --border2: rgba(255, 255, 255, 0.08);
+    
+    /* Acentos cromáticos de precisión */
+    --red: #ff334b;
+    --red-dim: rgba(255, 51, 75, 0.08);
+    --red-glow: rgba(255, 51, 75, 0.15);
+    
+    --green: #10b981;
+    --green-dim: rgba(16, 185, 129, 0.08);
+    
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.08);
+    
+    /* Tipografía contrastada */
+    --text: #f3f4f6;
+    --text-muted: #8e8e93;
+    --text-dim: #48484a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* Optimización móvil táctil */
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    letter-spacing: -0.01em;
+}
+
+/* Efecto visual de scanlines muy atenuado para no fatigar la vista */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.005) 2px, rgba(255, 255, 255, 0.005) 4px);
+    pointer-events: none;
+    z-index: 0;
+}
